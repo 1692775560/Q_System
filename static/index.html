@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QSystem - AI量化交易系统</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1 class="app-title">QSystem</h1>
+                    <div class="header-status">
+                        <span class="status-dot active"></span>
+                        <span class="status-text">运行中</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="btn-icon" id="refreshBtn" title="刷新">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="app-body">
+            <!-- Sidebar -->
+            <aside class="app-sidebar">
+                <div class="sidebar-section">
+                    <div class="section-header">
+                        <span>市场行情</span>
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <div id="marketPrices" class="market-prices"></div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="app-main">
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-label">账户总值</span>
+                            <i class="bi bi-wallet2 text-primary"></i>
+                        </div>
+                        <div class="stat-value" id="totalValue">$10,000.00</div>
+                        <div class="stat-change" id="valueChange">+0.00%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-label">总收益</span>
+                            <i class="bi bi-graph-up text-success"></i>
+                        </div>
+                        <div class="stat-value" id="totalProfit">$0.00</div>
+                        <div class="stat-change" id="profitRate">0.00%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-label">可用资金</span>
+                            <i class="bi bi-cash text-info"></i>
+                        </div>
+                        <div class="stat-value" id="availableCash">$10,000.00</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-label">持仓数量</span>
+                            <i class="bi bi-box text-warning"></i>
+                        </div>
+                        <div class="stat-value" id="positionsCount">0</div>
+                    </div>
+                </div>
+
+                <!-- Chart -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3 class="card-title">收益曲线</h3>
+                        <div class="chart-tabs">
+                            <button class="chart-tab active" data-range="24h">24H</button>
+                            <button class="chart-tab" data-range="7d">7D</button>
+                            <button class="chart-tab" data-range="30d">30D</button>
+                            <button class="chart-tab" data-range="all">全部</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="profitChart" style="width: 100%; height: 300px;"></div>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="content-card">
+                    <div class="card-tabs">
+                        <button class="tab-btn active" data-tab="market">市场总览</button>
+                        <button class="tab-btn" data-tab="trading">AI决策</button>
+                        <button class="tab-btn" data-tab="positions">持仓</button>
+                    </div>
+
+                    <!-- Market Tab -->
+                    <div class="tab-content active" id="marketTab">
+                        <div class="market-controls">
+                            <input type="text" id="coinInput" placeholder="输入币种，如: BTC,ETH,SOL" class="form-input">
+                            <button class="btn-primary" id="loadMarketBtn">
+                                <i class="bi bi-search"></i>
+                                查询
+                            </button>
+                        </div>
+                        <div id="marketGrid" class="market-grid"></div>
+                    </div>
+
+                    <!-- Trading Tab -->
+                    <div class="tab-content" id="tradingTab">
+                        <div class="trading-layout">
+                            <div class="trading-panel">
+                                <div class="form-group">
+                                    <label>选择币种</label>
+                                    <select id="tradingCoin" class="form-input">
+                                        <option value="BTC">Bitcoin (BTC)</option>
+                                        <option value="ETH">Ethereum (ETH)</option>
+                                        <option value="SOL">Solana (SOL)</option>
+                                        <option value="BNB">BNB</option>
+                                        <option value="XRP">Ripple (XRP)</option>
+                                    </select>
+                                </div>
+                                <button class="btn-primary btn-block" id="analyzeBtn">
+                                    <i class="bi bi-cpu"></i>
+                                    AI分析
+                                </button>
+                            </div>
+                            <div class="trading-result" id="tradingResult">
+                                <div class="empty-state">
+                                    <i class="bi bi-robot"></i>
+                                    <p>选择币种并点击AI分析</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Positions Tab -->
+                    <div class="tab-content" id="positionsTab">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>币种</th>
+                                        <th>数量</th>
+                                        <th>成本价</th>
+                                        <th>当前价</th>
+                                        <th>盈亏</th>
+                                        <th>收益率</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="positionsBody">
+                                    <tr><td colspan="6" class="empty-state">暂无持仓</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QSystem - AI Quant Trading</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div>
+                    <h1 class="app-title">
+                        QSystem
+                        <span class="subtitle">inspired by open-nof1.ai</span>
+                    </h1>
+                    <p class="header-desc">Real-time trading metrics and performance</p>
+                </div>
+                <div class="header-right">
+                    <div class="last-update">
+                        <div class="update-label">Last updated</div>
+                        <div class="update-time" id="lastUpdate">--:--:--</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="app-nav">
+            <button class="nav-btn active" data-tab="live">
+                <i class="bi bi-broadcast"></i>
+                LIVE
+            </button>
+            <button class="nav-btn" data-tab="models">
+                <i class="bi bi-robot"></i>
+                MODELS
+            </button>
+            <button class="nav-btn" data-tab="settings">
+                <i class="bi bi-gear"></i>
+                SETTINGS
+            </button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Crypto Ticker -->
+            <div class="crypto-ticker" id="cryptoTicker">
+                <!-- 动态加载加密货币卡片 -->
+            </div>
+
+            <!-- Live Tab -->
+            <div class="tab-content active" id="liveTab">
+                <div class="content-grid">
+                    <!-- Left: Chart -->
+                    <div class="chart-section">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Account Value</h3>
+                                <div class="card-stats">
+                                    <span class="stat-value" id="totalValue">$0</span>
+                                    <span class="stat-change" id="totalChange">+0%</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div id="accountChart" class="chart-container"></div>
+                            </div>
+                        </div>
+
+                        <!-- Positions Table -->
+                        <div class="card mt-6">
+                            <div class="card-header">
+                                <h3 class="card-title">Positions</h3>
+                            </div>
+                            <div class="card-body">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Symbol</th>
+                                            <th>Amount</th>
+                                            <th>Entry Price</th>
+                                            <th>Current Price</th>
+                                            <th>P&L</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="positionsTable">
+                                        <tr>
+                                            <td colspan="5" class="empty-state">No positions</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Trades History -->
+                        <div class="card mt-6">
+                            <div class="card-header">
+                                <h3 class="card-title">Recent Trades</h3>
+                            </div>
+                            <div class="card-body">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Time</th>
+                                            <th>Symbol</th>
+                                            <th>Side</th>
+                                            <th>Amount</th>
+                                            <th>Price</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tradesTable">
+                                        <tr>
+                                            <td colspan="6" class="empty-state">No trades yet</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Models -->
+                    <div class="models-section">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Trading Models</h3>
+                                <button class="btn-primary btn-sm" id="addModelBtn">
+                                    <i class="bi bi-plus-lg"></i>
+                                    Add Model
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div id="modelsList" class="models-list">
+                                    <!-- 动态加载模型 -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI Analysis -->
+                        <div class="card mt-6">
+                            <div class="card-header">
+                                <h3 class="card-title">AI Analysis</h3>
+                            </div>
+                            <div class="card-body">
+                                <select class="form-select mb-4" id="analysisCoin">
+                                    <option value="BTC">Bitcoin (BTC)</option>
+                                    <option value="ETH">Ethereum (ETH)</option>
+                                    <option value="SOL">Solana (SOL)</option>
+                                    <option value="BNB">BNB</option>
+                                    <option value="XRP">Ripple (XRP)</option>
+                                </select>
+                                <button class="btn-primary w-full" id="analyzeBtn">
+                                    <i class="bi bi-cpu"></i>
+                                    Analyze with DeepSeek
+                                </button>
+                                <div id="analysisResult" class="analysis-result mt-4"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Models Tab -->
+            <div class="tab-content" id="modelsTab">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">All Trading Models</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="allModelsList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div class="tab-content" id="settingsTab">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">System Settings</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="settings-grid">
+                            <div class="setting-item">
+                                <label>Auto Trading</label>
+                                <div class="toggle-switch">
+                                    <input type="checkbox" id="autoTradingToggle" checked>
+                                    <span class="toggle-slider"></span>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <label>Trading Interval (seconds)</label>
+                                <input type="number" class="form-input" value="60" id="tradingInterval">
+                            </div>
+                            <div class="setting-item">
+                                <label>DeepSeek API Key</label>
+                                <input type="password" class="form-input" placeholder="sk-..." id="deepseekKey">
+                            </div>
+                            <div class="setting-item">
+                                <label>Gate.io API Key</label>
+                                <input type="password" class="form-input" placeholder="Your Gate.io API Key" id="gateKey">
+                            </div>
+                        </div>
+                        <button class="btn-primary mt-6">
+                            <i class="bi bi-save"></i>
+                            Save Settings
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>HIGHEST: 🏆 DEEPSEEK CHAT</p>
+            <p>QSystem - Real-time AI Trading Platform powered by Gate.io</p>
+        </footer>
+    </div>
+
+    <!-- Add Model Modal -->
+    <div class="modal" id="addModelModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Trading Model</h3>
+                <button class="modal-close" id="closeModal">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Model Name</label>
+                    <input type="text" class="form-input" id="modelName" placeholder="e.g., DeepSeek BTC Trader">
+                </div>
+                <div class="form-group">
+                    <label>DeepSeek API Key</label>
+                    <input type="password" class="form-input" id="modelApiKey" placeholder="sk-...">
+                </div>
+                <div class="form-group">
+                    <label>Initial Capital (USDT)</label>
+                    <input type="number" class="form-input" id="modelCapital" value="10000">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelModal">Cancel</button>
+                <button class="btn-primary" id="confirmAddModel">
+                    <i class="bi bi-plus-lg"></i>
+                    Add Model
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

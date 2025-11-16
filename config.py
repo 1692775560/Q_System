@@ -1,37 +1,36 @@
-# GATE API 配置
-API_KEY = "b9b376f9242672d953ccce7dbf4aa83e"
-API_SECRET = "48e00fc9d8e4dec44dcda26230be522f8fa658c69912568e26c0c4459157e992"
-BASE_URL = "https://api-testnet.gateapi.io/api/v4"
+"""
+QSystem 配置文件
+参考 open-nof1.ai 设计
+"""
 
-# 市场数据配置
-DEFAULT_PAIR = "BTC_USDT"
+# DeepSeek API 配置
+DEEPSEEK_API_KEY = "sk-04a3755725f1459daaa4cbe1e838cf5c"
+DEEPSEEK_API_URL = "https://api.deepseek.com/v1/chat/completions"
+DEEPSEEK_MODEL = "deepseek-chat"
 
-# 主流币种（市值前5）
-MAJOR_PAIRS = ["BTC_USDT", "ETH_USDT", "BNB_USDT", "SOL_USDT", "XRP_USDT"]
+# Gate.io API 配置（替代 Binance）
+GATE_API_KEY = "b9b376f9242672d953ccce7dbf4aa83e"
+GATE_API_SECRET = "48e00fc9d8e4dec44dcda26230be522f8fa658c69912568e26c0c4459157e992"
+GATE_USE_TESTNET = True  # True=测试网，False=正式网
+GATE_BASE_URL = "https://api-testnet.gateapi.io/api/v4"
 
-# Layer1公链
-LAYER1_PAIRS = ["ADA_USDT", "TRX_USDT", "SUI_USDT", "ICP_USDT"]
+# 交易配置
+DEFAULT_INITIAL_CAPITAL = 10000  # 默认初始资金
+TRADE_FEE_RATE = 0.001  # 交易手续费率 0.1%
 
-# DeFi
-DEFI_PAIRS = ["LINK_USDT"]
+# 监控币种
+MONITOR_COINS = [
+    "BTC", "ETH", "SOL", "BNB", "XRP",
+    "ADA", "DOGE", "AVAX", "DOT", "MATIC",
+    "LINK", "UNI", "ATOM", "LTC", "BCH"
+]
 
-# Meme币
-MEME_PAIRS = ["DOGE_USDT", "SHIB_USDT"]
+# 自动交易配置
+AUTO_TRADING_ENABLED = True  # 是否启用自动交易
+TRADING_INTERVAL = 60  # 交易间隔（秒）
+AUTO_TRADING_COINS = ['BTC', 'ETH', 'SOL']  # 自动交易的币种
 
-# 老牌币
-CLASSIC_PAIRS = ["LTC_USDT"]
-
-# AI概念
-AI_PAIRS = ["FET_USDT", "WLD_USDT"]
-
-# 其他
-OTHER_PAIRS = ["HBAR_USDT", "GT_USDT", "USDC_USDT", "CFX_USDT"]
-
-# 热门币种（除主流外）
-POPULAR_PAIRS = LAYER1_PAIRS + DEFI_PAIRS + MEME_PAIRS + CLASSIC_PAIRS + AI_PAIRS
-
-# 所有监控币种（19个）
-ALL_PAIRS = MAJOR_PAIRS + POPULAR_PAIRS + OTHER_PAIRS
-
-KLINE_INTERVAL = "5m"
-DATA_LIMIT = 100
+# 服务器配置
+HOST = '0.0.0.0'
+PORT = 8000
+DEBUG = False
